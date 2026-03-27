@@ -1,0 +1,39 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Tarjeta {
+  id               Int            @id @default(autoincrement())
+  numero           String         @unique
+  pinHash          String
+  intentosFallidos Int            @default(0)
+  bloqueada        Boolean        @default(false)
+  cuentaId         Int
+  cuenta           CuentaBancaria @relation(fields: [cuentaId], references: [id])
+  transacciones    Transaccion[]
+}
+
+model CuentaBancaria {
+  id                 Int           @id @default(autoincrement())
+  titular            String
+  saldo              Float         @default(0)
+  limiteRetiroDiario Float         @default(5000)
+  tarjetas           Tarjeta[]
+  transacciones      Transaccion[]
+}
+
+model Transaccion {
+  id        Int            @id @default(autoincrement())
+  tipo      String
+  monto     Float
+  fecha     DateTime       @default(now())
+  cuentaId  Int
+  cuenta    CuentaBancaria @relation(fields: [cuentaId], references: [id])
+  tarjetaId Int
+  tarjeta   Tarjeta        @relation(fields: [tarjetaId], references: [id])
+}
